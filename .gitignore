@@ -24,18 +24,38 @@ local_settings.py
 .env.*
 !.env.example
 
+# DRF / API
+# сгенерированные схемы OpenAPI (drf-spectacular, drf-yasg), если создаются командой
+schema.yml
+schema.yaml
+openapi-schema.json
+swagger.json
+# локальные коллекции для ручного тестирования (если не хотите делиться)
+*.http.local
+.httpie/
+
+# Celery / Redis (если используете)
+celerybeat-schedule
+celerybeat.pid
+dump.rdb
+
 # Тесты и покрытие
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 .tox/
 .mypy_cache/
 .ruff_cache/
+coverage.xml
 
 # Сборка и пакеты
 build/
 dist/
 *.egg-info/
+
+# Docker (локальные переопределения)
+docker-compose.override.yml
 
 # IDE
 .idea/
