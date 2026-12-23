@@ -65,3 +65,7 @@ docker-compose.override.yml
 # ОС
 .DS_Store
 Thumbs.db
+
+
+# Other
+tokens.txt
