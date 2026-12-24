@@ -66,7 +66,7 @@ class SellerProductsView(APIView):
         request=CreateProductSerializer,
         responses=ProductSerializer,
     )
-    def posr(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         serializer = CreateProductSerializer(data=request.data)
         seller = Seller.objects.get_or_none(user=request.user, is_approved=True)
 
