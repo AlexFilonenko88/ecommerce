@@ -29,4 +29,5 @@ urlpatterns = [
         name="swagger-ui",
     ),
     path("auth/", include("apps.accounts.urls")),
+    path("profiles/", include("apps.profiles.urls")),
 ]
