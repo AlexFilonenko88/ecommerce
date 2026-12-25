@@ -16,13 +16,13 @@ class GetOrNoneManager(models.Manager):
     """Adds get_or_none method to objects"""
 
     def get_queryset(self):
-        return GetOrNoneQuerySet(self.model)
+        return GetOrNoneQuerySet(self.model, using=self._db)
 
     def get_or_none(self, **kwargs):
         return self.get_queryset().get_or_none(**kwargs)
 
 
-class IsDeletedQuerySet(GetOrNoneManager):
+class IsDeletedQuerySet(GetOrNoneQuerySet):
     def delete(self, hard_delete=False):
         if hard_delete:
             return super().delete()
@@ -35,7 +35,7 @@ class IsDeletedManager(GetOrNoneManager):
         return IsDeletedQuerySet(self.model).filter(is_deleted=False)
 
     def unfiltered(self):
-        return IsDeletedQuerySet(self.model)
+        return IsDeletedQuerySet(self.model, using=self._db)
 
     def hard_delete(self):
         return self.unfiltered().delete(hard_delete=True)
