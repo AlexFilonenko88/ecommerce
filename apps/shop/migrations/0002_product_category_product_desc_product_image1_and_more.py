@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("sellers", "0001_initial"),
         ("shop", "0001_initial"),
@@ -60,7 +59,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="product",
             name="price_current",
-            field=models.DecimalField(decimal_places=2, default="", max_digits=10),
+            field=models.DecimalField(decimal_places=2, default=0, max_digits=10),
             preserve_default=False,
         ),
         migrations.AddField(

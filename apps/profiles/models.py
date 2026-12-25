@@ -92,11 +92,24 @@ class Order(BaseModel):
     country = models.CharField(max_length=100, null=True)
     zipcode = models.CharField(max_length=6, null=True)
 
+    @property
+    def get_cart_subtotal(self):
+        orderitems = self.orderitems.all()
+        total = sum([item.get_total for item in orderitems])
+
+        return total
+
+    @property
+    def get_cart_total(self):
+        total = self.get_cart_subtotal
+
+        return total
+
     def __str__(self):
         return f"{self.user.full_name}'s order"
 
     def save(self, *args, **kwargs) -> None:
-        if not self.created_at:
+        if not self.create_at:
             self.tx_ref = generate_unique_code(Order, "tx_ref")
         super().save(*args, **kwargs)
 
@@ -125,7 +138,7 @@ class OrderItem(BaseModel):
 
     @property
     def get_total(self):
-        return self.product.price_current * self.quantiy
+        return self.product.price_current * self.quantity
 
     class Meta:
         ordering = ["-created_at"]
