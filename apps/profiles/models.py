@@ -109,7 +109,7 @@ class Order(BaseModel):
         return f"{self.user.full_name}'s order"
 
     def save(self, *args, **kwargs) -> None:
-        if not self.created_at:
+        if not self.create_at:
             self.tx_ref = generate_unique_code(Order, "tx_ref")
         super().save(*args, **kwargs)
 
@@ -138,7 +138,7 @@ class OrderItem(BaseModel):
 
     @property
     def get_total(self):
-        return self.product.price_current * self.quantiy
+        return self.product.price_current * self.quantity
 
     class Meta:
         ordering = ["-created_at"]
