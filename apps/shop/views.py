@@ -10,7 +10,10 @@ from apps.shop.serializers import (
     OrderItemSerializer,
     ProductSerializer,
     ToggleCartItemSerializer,
+    CheckoutSerializer,
+    OrderSerializer,
 )
+
 
 tags = ["Shop"]
 
@@ -210,3 +213,54 @@ class CartView(APIView):
                 data = serializer.data
 
             return Response(data={"message": f"Item {resp_message_substring} Cart", "item": data}, status=status_code)
+
+
+class CheckoutView(APIView):
+    serializer_class = CheckoutSerializer
+
+    @extend_schema(
+        summary="Checkout",
+        description="""
+               This endpoint allows a user to create an order through which payment can then be made through.
+               """,
+        tags=tags,
+        request=CheckoutSerializer,
+    )
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        orderitems = OrderItem.objects.filter(user=user, order=None)
+
+        if not orderitems.exists():
+            return Response({"message": "No Items in Cart"}, status=404)
+
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        shipping_id = data.get("shipping_id")
+        # Получаем информацию о доставке на основе идентификатора доставки, введенного пользователем.
+        shipping = ShippingAddress.objects.get_or_none(id=shipping_id)
+
+        if not shipping:
+            return Response({"message": "No shipping address with that ID"}, status=404)
+
+        fields_to_update = [
+            "full_name",
+            "email",
+            "phone",
+            "address",
+            "city",
+            "country",
+            "zipcode",
+        ]
+        data = {}
+
+        for field in fields_to_update:
+            value = getattr(shipping, field)
+            data[field] = value
+
+        order = Order.objects.create(user=user, **data)
+        orderitems.update(order=order)
+
+        serializer = OrderSerializer(order)
+
+        return Response(data={"message": "Checkout Successful", "item": serializer.data}, status=200)

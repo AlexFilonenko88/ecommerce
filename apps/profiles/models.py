@@ -92,6 +92,19 @@ class Order(BaseModel):
     country = models.CharField(max_length=100, null=True)
     zipcode = models.CharField(max_length=6, null=True)
 
+    @property
+    def get_cart_subtotal(self):
+        orderitems = self.orderitems.all()
+        total = sum([item.get_total for item in orderitems])
+
+        return total
+
+    @property
+    def get_cart_total(self):
+        total = self.get_cart_subtotal
+
+        return total
+
     def __str__(self):
         return f"{self.user.full_name}'s order"
 
