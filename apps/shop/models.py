@@ -48,25 +48,23 @@ class Product(IsDeletedModel):
         image3 (ImageField): The third image of the product.
     """
 
+    seller = models.ForeignKey(
+        Seller, on_delete=models.SET_NULL, related_name="products", null=True
+    )
+    name = models.CharField(max_length=100)
+    slug = AutoSlugField(populate_from="name", unique=True, db_index=True)
+    desc = models.TextField()
+    price_old = models.DecimalField(max_digits=10, decimal_places=2, null=True)
+    price_current = models.DecimalField(max_digits=10, decimal_places=2)
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="products"
+    )
+    in_stock = models.PositiveIntegerField(default=5)
 
-seller = models.ForeignKey(
-    Seller, on_delete=models.SET_NULL, related_name="products", null=True
-)
-name = models.CharField(max_length=100)
-slug = AutoSlugField(populate_from="name", unique=True, db_index=True)
-desc = models.TextField()
-price_old = models.DecimalField(max_digits=10, decimal_places=2, null=True)
-price_current = models.DecimalField(max_digits=10, decimal_places=2)
-category = models.ForeignKey(
-    Category, on_delete=models.CASCADE, related_name="products"
-)
-in_stock = models.PositiveIntegerField(default=5)
+    # Only 3 images are allowed
+    image1 = models.ImageField(upload_to="product_images/")
+    image2 = models.ImageField(upload_to="product_images/", blank=True)
+    image3 = models.ImageField(upload_to="product_images/", blank=True)
 
-# Only 3 images are allowed
-image1 = models.ImageField(upload_to="product_images/")
-image2 = models.ImageField(upload_to="product_images/", blank=True)
-image3 = models.ImageField(upload_to="product_images/", blank=True)
-
-
-def __str__(self):
-    return self.name
+    def __str__(self):
+        return self.name
