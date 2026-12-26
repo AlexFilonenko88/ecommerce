@@ -2,10 +2,16 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.profiles.models import Order, OrderItem
 from apps.sellers.models import Seller
 from apps.sellers.serializers import SellerSerializer
 from apps.shop.models import Category, Product
-from apps.shop.serializers import CreateProductSerializer, ProductSerializer
+from apps.shop.serializers import (
+    CheckItemOrderSerializer,
+    CreateProductSerializer,
+    OrderSerializer,
+    ProductSerializer,
+)
 
 tags = ["Sellers"]
 
@@ -148,3 +154,50 @@ class SellerProductView(APIView):
         product.delete()
 
         return Response(data={"message": "Product deleted successfully"}, status=200)
+
+
+class SellerOrdersView(APIView):
+    serializer_class = OrderSerializer
+
+    @extend_schema(
+        operation_id="seller_orders_view",
+        summary="Seller Orders Fetch",
+        description="""
+            This endpoint returns all orders for a particular seller.
+        """,
+        tags=tags,
+    )
+    def get(self, request):
+        seller = request.user.seller
+        orders = (
+            Order.objects.filter(orderitems__product__seller=seller)
+            .distinct()
+            .order_by("-created_at")
+        )
+        serializer = self.serializer_class(orders, many=True)
+
+        return Response(data=serializer.data, status=200)
+
+
+class SellerOrderItemsView(APIView):
+    serializer_class = CheckItemOrderSerializer
+
+    @extend_schema(
+        operation_id="seller_order_items_view",
+        summary="Seller Items Order Fetch",
+        description="""
+            This endpoint returns all items order for a particular seller.
+        """,
+        tags=tags,
+    )
+    def get(self, request, **kwargs):
+        seller = request.user.seller
+        order = Order.objects.get_or_none(tx_ref=["tx_ref"])
+
+        if not order:
+            return Response(data={"message": "Order does not exist!"}, status=404)
+
+        order_items = OrderItem.objects.filter(order=order, product__seller=seller)
+        serializer = self.serializer_class(order_items, many=200)
+
+        return Response(data=serializer.data, status=200)
