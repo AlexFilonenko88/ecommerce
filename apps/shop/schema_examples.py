@@ -25,4 +25,10 @@ PRODUCT_PARAM_EXAMPLE = [
         required=False,
         type=OpenApiTypes.DATE,
     ),
+    OpenApiParameter(
+        name="page",
+        description="Retrieve a particular page. Defaults to 1",
+        required=False,
+        type=OpenApiTypes.INT,
+    ),
 ]
