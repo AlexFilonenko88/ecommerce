@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.permissions import IsOwner
 from apps.common.utils import set_dict_attr
 from apps.profiles.models import Order, OrderItem, ShippingAddress
 from apps.profiles.serializers import ProfileSerializer, ShippingAddressSerializer
@@ -14,6 +15,7 @@ tags = ["Profiles"]
 
 
 class ProfileView(APIView):
+    permission_classes = [IsOwner]
     serializer_class = ProfileSerializer
 
     @extend_schema(
@@ -63,6 +65,7 @@ class ProfileView(APIView):
 
 
 class ShippingAddressesView(APIView):
+    permission_classes = [IsOwner]
     serializer_class = ShippingAddressSerializer
 
     @extend_schema(
@@ -99,6 +102,7 @@ class ShippingAddressesView(APIView):
 
 
 class ShippingAddressViewID(APIView):
+    permission_classes = [IsOwner]
     serializer_class = ShippingAddressSerializer
 
     def get_object(self, user, shipping_id):
@@ -116,6 +120,13 @@ class ShippingAddressViewID(APIView):
             raise NotFound(
                 detail={"message": "Shipping Address does not exist!"}, code=404
             )
+
+        shipping_address = ShippingAddress.objects.get_or_none(id=shipping_id)
+        if not shipping_address:
+            raise NotFound(
+                detail={"message": "Shipping Address does not exist!"}, code=404
+            )
+        self.check_object_permissions(self.request, shipping_address)
 
         return shipping_address
 
@@ -170,6 +181,7 @@ class ShippingAddressViewID(APIView):
 
 
 class OrdersView(APIView):
+    permission_classes = [IsOwner]
     serializer_class = OrderSerializer
 
     @extend_schema(
@@ -194,6 +206,7 @@ class OrdersView(APIView):
 
 
 class OrderItemsView(APIView):
+    permission_classes = [IsOwner]
     serializer_class = CheckItemOrderSerializer
 
     @extend_schema(

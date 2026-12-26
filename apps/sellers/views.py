@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.permissions import IsSeller
 from apps.profiles.models import Order, OrderItem
 from apps.sellers.models import Seller
 from apps.sellers.serializers import SellerSerializer
@@ -42,6 +43,7 @@ class SellersView(APIView):
 
 
 class SellerProductsView(APIView):
+    permission_classes = [IsSeller]
     serializer_class = ProductSerializer
 
     @extend_schema(
@@ -95,6 +97,7 @@ class SellerProductsView(APIView):
 
 
 class SellerProductView(APIView):
+    permission_classes = [IsSeller]
     serializer_class = CreateProductSerializer
 
     def get_object(self, slug):
@@ -157,6 +160,7 @@ class SellerProductView(APIView):
 
 
 class SellerOrdersView(APIView):
+    permission_classes = [IsSeller]
     serializer_class = OrderSerializer
 
     @extend_schema(
@@ -180,6 +184,7 @@ class SellerOrdersView(APIView):
 
 
 class SellerOrderItemsView(APIView):
+    permission_classes = [IsSeller]
     serializer_class = CheckItemOrderSerializer
 
     @extend_schema(
