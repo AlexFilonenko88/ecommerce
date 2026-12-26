@@ -1,13 +1,15 @@
-from apps.shop.schema_examples import PRODUCT_PARAM_EXAMPLE
 from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.paginations import CustomPagination
 from apps.profiles.models import Order, OrderItem, ShippingAddress
 from apps.sellers.models import Seller
 from apps.shop.filters import ProductFilter
 from apps.shop.models import Category, Product
+from apps.shop.schema_examples import PRODUCT_PARAM_EXAMPLE
 from apps.shop.serializers import (
     CategorySerializer,
     CheckoutSerializer,
@@ -80,6 +82,7 @@ class ProductsByCategoryView(APIView):
 
 class ProductsView(APIView):
     serializer_class = ProductSerializer
+    pagination_class = CustomPagination
 
     @extend_schema(
         operation_id="all_products",
@@ -112,9 +115,11 @@ class ProductsView(APIView):
 
         if filterset.is_valid():
             queryset = filterset.qs
-            serializer = self.serializer_class(queryset, many=True)
+            paginator = self.pagination_class()
+            paginated_queryset = paginator.paginate_queryset(queryset, request)
+            serializer = self.serializer_class(paginated_queryset, many=True)
 
-            return Response(serializer.data)
+            return paginator.get_paginated_response(serializer.data)
         else:
             return Response(filterset.errors, status=400)
         # # Получаем параметры как строки
