@@ -4,6 +4,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.paginations import CustomPagination
 from apps.profiles.models import Order, OrderItem, ShippingAddress
 from apps.sellers.models import Seller
 from apps.shop.filters import ProductFilter
@@ -81,7 +82,7 @@ class ProductsByCategoryView(APIView):
 
 class ProductsView(APIView):
     serializer_class = ProductSerializer
-    pagination_class = PageNumberPagination
+    pagination_class = CustomPagination
 
     @extend_schema(
         operation_id="all_products",
